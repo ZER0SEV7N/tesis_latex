@@ -80,9 +80,7 @@ La Tabla~\ref{tab:comparativa_actividades_criticas} presenta la comparativa de l
 \end{minipage}
 \finBloqueAPA
 
-Para verificar el rendimiento del software en un entorno cercano al real, se ejecutaron pruebas de carga y estrés con Grafana k6, obteniendo los siguientes resultados.
-
-% Requiere en el preámbulo: \usepackage{tabularx}  (y booktabs, que ya usas)
+El rendimiento del \textit{backend} se midió con pruebas de carga y estrés en Grafana k6~1.8.3. Las pruebas se ejecutaron en un entorno aislado, con PostgreSQL~17 y Redis~7 en contenedores, sobre una computadora portátil con procesador Intel Core i5-13420H de 12 hilos, y con 1,600 colaboradores sintéticos del periodo 2026-10. Las Tablas~\ref{tab:resultados_rf_consultas} y~\ref{tab:resultados_rf_calculo_masivo} resumen los resultados, y el Anexo~\ref{anx:pruebas_estres} reúne los reportes de k6 que los respaldan.
 
 % ---------------------------------------------------------------
 % Tabla 1. Operaciones de consulta (peticiones HTTP)
@@ -99,15 +97,15 @@ Para verificar el rendimiento del software en un entorno cercano al real, se eje
         \toprule
         \textbf{Código} & \textbf{Operación evaluada} & \textbf{Prueba (RNF-02)} &
         \textbf{Peticiones} & \textbf{Promedio (ms)} & \textbf{p95 (ms)} \\ \midrule
-        RF-03 & Consulta paginada de empleados (legajos) & Estándar, 20 VUs & 269   & 18.01 & 27.15  \\
-              &                                          & Estrés, 50 VUs   & 2,026 & 37.10 & 70.37  \\ \addlinespace
-        RF-11 & Consulta de incidencias de asistencia    & Estrés, 50 VUs   & 1,990 & 46.83 & 88.01  \\
-              & Marcación web                            & Estrés, 50 VUs   & 977   & 50.00 & 103.32 \\ \addlinespace
-        RF-12 & Consulta de planillas                    & Estándar, 20 VUs & 272   & 9.48  & 14.42  \\
+        RF-03 & Consulta paginada de empleados (legajos) & Estándar, 20 VUs & 273   & 14.20 & 21.13 \\
+              &                                          & Estrés, 50 VUs   & 2,133 & 22.58 & 48.19 \\ \addlinespace
+        RF-11 & Consulta de incidencias de asistencia    & Estrés, 50 VUs   & 2,096 & 26.51 & 58.87 \\
+              & Marcación web                            & Estrés, 50 VUs   & 1,033 & 34.39 & 66.21 \\ \addlinespace
+        RF-12 & Consulta de planillas                    & Estándar, 20 VUs & 274   & 9.18  & 11.72 \\
         \bottomrule
     \end{tabularx}
     \par\vspace{4pt}
-    \noindent\textit{Nota.} VUs: usuarios virtuales; p95: percentil 95 del tiempo de respuesta. Todas las operaciones registraron 0\,\% de error. Fuente: elaboración propia con Grafana k6.
+    \noindent\textit{Nota.} VUs: usuarios virtuales; p95: percentil 95 del tiempo de respuesta. Todas las operaciones registraron 0\,\% de error. La meta del RNF-02 es una latencia media menor a 300 ms. Fuente: elaboración propia con Grafana k6.
     \endgroup
 \end{table}
 
@@ -122,23 +120,24 @@ Para verificar el rendimiento del software en un entorno cercano al real, se eje
     \footnotesize
     \setlength{\tabcolsep}{6pt}
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+    \begin{tabularx}{\linewidth}{@{}*{5}{>{\centering\arraybackslash}X}@{}}
         \toprule
-        \textbf{Código} & \textbf{Colaboradores} & \textbf{Tiempo promedio (s)} & \textbf{ms por colaborador} \\ \midrule
-        RF-12 & 100   & 6.01  & 60.06 \\
-              & 500   & 30.00 & 59.99 \\
-              & 1,000 & 57.78 & 57.78 \\
+        \textbf{Código} & \textbf{Colaboradores} & \textbf{Tiempo promedio (s)} & \textbf{Desviación estándar (s)} & \textbf{ms por colaborador} \\ \midrule
+        RF-12 & 100   & 0.97 & 0.17 & 9.65 \\
+              & 500   & 3.62 & 0.24 & 7.24 \\
+              & 1,000 & 7.05 & 0.22 & 7.05 \\
         \bottomrule
     \end{tabularx}
     \par\vspace{4pt}
-    \noindent\textit{Nota.} Promedio de tres repeticiones por lote. Meta del RNF-01: menos de 10 s para 1,000 colaboradores. Fuente: elaboración propia con Grafana k6.
+    \noindent\textit{Nota.} Promedio de tres repeticiones por lote, con seis colaboradores calculados en paralelo. Ningún colaborador terminó con error. La meta del RNF-01 es procesar 1,000 colaboradores en menos de 10 s; las tres repeticiones del lote de 1,000 tardaron entre 6.84 y 7.28 s. Fuente: elaboración propia con Grafana k6.
     \endgroup
 \end{table}
 
-Para la conlusion de esta parte, reproducibilidad y exactitud de estas métricas se respaldaron técnicamente mediante la ejecución de 180 archivos de prueba automatizada en Jest 
-(unitarias y de integración sobre reglas laborales peruanas y disparadores SQL), 
-la verificación de contratos HTTP en OpenAPI~3.0.3 y el procesamiento desacoplado por colas BullMQ en Redis 
-y \textit{Worker Threads}, lo que permitió sostener tiempos de respuesta estables sin comprometer la integridad transaccional.
+Mientras se calculaba el lote de 1,000 colaboradores, las consultas de 10 y 20 usuarios concurrentes mantuvieron un percentil 95 de 37.82 y 36.23 ms, de modo que el cálculo en segundo plano con BullMQ y \textit{Worker Threads} no bloqueó la atención de peticiones (RNF-03). En la prueba escalonada de 25 a 200 usuarios no se alcanzó el criterio de quiebre, definido como un percentil 95 mayor a 3 s o más de 1\,\% de errores: con 200 usuarios el percentil 95 fue de 1,995.08 ms, sin errores, y el sistema atendió 224.26 peticiones por segundo. Para comprobar que el cálculo en paralelo no altera los importes, se calcularon las planillas de los 1,600 colaboradores con seis cálculos simultáneos y con uno solo; la comparación de los 28 importes y tasas de cada planilla no mostró diferencias en ningún colaborador.
+
+La exactitud de las reglas de cálculo se respalda además con 197 archivos de prueba automatizada en Jest
+(unitarias y de integración sobre reglas laborales peruanas y disparadores SQL)
+y con la verificación de los contratos HTTP en OpenAPI~3.0.3.
 
 Asimismo, en el plano económico-financiero evaluado en los Capítulos~5 y~6, 
 frente a una inversión total de S/ 60,906.79, 
@@ -157,14 +156,30 @@ en elaboración de planillas y del 99.80 \% en boletas mediante sistematización
 ($p = 0,001 < 0,05$); y por \textcite{beltran2021automatizacion}, 
 con una mejora promedio del 79 \% en eficiencia operativa (95 \% en cálculo de nómina).
 
-Desde el enfoque de arquitectura y trazabilidad, el uso de PostgreSQL con aislamiento \texttt{Serializable}, 
-bloqueos asesores (\texttt{transaccionAuditada}), identificadores UUIDv7 y bitácora inmutable en \texttt{audit\_log} 
-responde a la necesidad de evitar inconsistencias concurrentes y pérdida de rastro contable. 
+Desde el enfoque de arquitectura y trazabilidad, el uso de PostgreSQL con aislamiento \texttt{Serializable} en las operaciones transaccionales,
+bloqueos asesores (\texttt{transaccionAuditada}), identificadores UUIDv7 y bitácora inmutable en \texttt{audit\_log}
+responde a la necesidad de evitar inconsistencias concurrentes y pérdida de rastro contable.
+El cálculo masivo de planillas usa aislamiento \texttt{ReadCommitted} para procesar seis colaboradores a la vez.
+Cada cálculo toma primero un bloqueo compartido sobre el periodo y luego el mismo bloqueo por colaborador que usa el módulo de asistencia,
+por lo que una aprobación de asistencia no puede modificar los datos de un colaborador mientras se calcula su planilla.
+La comparación entre el cálculo paralelo y el secuencial en 1,600 colaboradores, sin diferencias, respalda esta decisión.
 Este diseño concuerda con \textcite{aliya2026design}, quien demostró que las arquitecturas orientadas a la trazabilidad 
 con identificadores GUID y registro inmutable alcanzan una valoración de 4.81/5 en auditabilidad y 
 suprimen transferencias manuales entre áreas; asimismo, se alinea con \textcite{chattopadhyay2026ai}, 
 donde la orquestación asíncrona orientada a eventos redujo el tiempo medio de procesamiento de nómina en un 90.1 \% y 
 elevó la precisión salarial al 99.7 \% mediante pistas de auditoría y validaciones previas.
+
+Las pruebas de rendimiento permiten una comparación con los antecedentes, aunque sus métodos no coinciden con los de este trabajo.
+\textcite{zeballos2022sistema} superó pruebas de estrés en Apache JMeter con 100 usuarios concurrentes por segundo; con 100 usuarios virtuales y una pausa de un segundo entre peticiones,
+este sistema respondió en 48.04 ms de promedio y 85.32 ms en el percentil 95, a 94.41 peticiones por segundo y sin errores.
+\textcite{aliya2026design} reportó tiempos estables de 1.97 s con 1,000 peticiones concurrentes; tres ráfagas de 1,000 peticiones simultáneas promediaron aquí 0.77 s,
+con un percentil 95 de 2.07 s y sin errores (Figuras~\ref{fig:anexo_estres_antecedentes} y~\ref{fig:anexo_estres_antecedentes_resumen}).
+Los escenarios proyectados por \textcite{arias2026automatizacion} admitían respuestas de hasta 3 s; con 100 usuarios, el percentil 95 de este sistema fue de 85.32 ms.
+En el cálculo de nómina las diferencias de alcance son mayores. \textcite{fernandez2023implementacion} cronometró en 3.10 s la elaboración de planillas por parte del usuario,
+\textcite{beltran2021automatizacion} redujo el cálculo a un minuto por trabajador incluyendo los desprendibles
+y \textcite{chattopadhyay2026ai} midió 38 minutos para el ciclo completo de nómina.
+Este trabajo mide solo el cálculo y su registro en el servidor: 0.97 s para 100 colaboradores, 7.05 s para 1,000 y unos 7 ms por colaborador.
+Por eso estas cifras indican un orden de magnitud y no una comparación directa entre productos.
 
 En cuanto a la emisión y entrega de boletas electrónicas, la reducción del 95.6 \% en generación de PDF y del 95.0 \% 
 en distribución vía n8n y portal de autoservicio concuerda con \textcite{aguilar2022desarrollo}, quien reportó un 92.4 \% 
@@ -195,8 +210,10 @@ En correspondencia con el objetivo general y los seis objetivos específicos pla
     evitando registros duplicados y errores de formato sin bloquear la interfaz de usuario.
 
     \item El motor de nómina centralizó los parámetros legales vigentes y 
-    automatizó el cómputo paralelo de remuneraciones, horas extras, tardanzas, inasistencias, descuentos previsionales, 
+    automatizó el cómputo paralelo de remuneraciones, horas extras, tardanzas, inasistencias, descuentos previsionales,
     renta de quinta categoría y aportes, logrando una reducción del 97.5 \% en el tiempo de cálculo por lote.
+    En el servidor, el cálculo de 1,000 colaboradores tomó 7.05 s de promedio, por debajo de los 10 s exigidos en el RNF-01,
+    con los mismos importes que el cálculo secuencial.
 
     \item Se implementó autenticación JWT, autorización por roles
      (\texttt{ADMIN}, \texttt{RRHH}, \texttt{CONTADOR} y colaborador), 

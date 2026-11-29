@@ -1,0 +1,119 @@
+% Anexo 6: Evidencia de las pruebas de carga y estrés (Capítulo 7, apartado 7.1)
+% Figura de este anexo con ancho fijo: las capturas se imprimen a unos 0.23 mm por píxel,
+% de modo que el texto del reporte de k6 (13 px) quede cerca de 8 pt sin ampliar la imagen.
+\newcommand{\figuraAnexoEstres}[5]{%
+    \espacioAntesBloque
+    \sbox{\cajaFigura}{\includegraphics[width=#5\linewidth]{#3}}%
+    \setlength{\anchoFigura}{\wd\cajaFigura}%
+    \ifdim\anchoFigura<0.6\linewidth
+        \setlength{\anchoFigura}{0.6\linewidth}%
+    \fi
+    \noindent\makebox[\linewidth][c]{%
+        \begin{minipage}{\anchoFigura}
+            \linespread{1}\footnotesize
+            \refstepcounter{figure}%
+            \label{#1}%
+            \addcontentsline{lof}{figure}{%
+                Figura~\thefigure. #2}%
+            {\bfseries Figura~\thefigure}\par
+            {\itshape #2}\par
+            \makebox[\linewidth][c]{\usebox{\cajaFigura}}\par
+            \vspace{2pt}
+            \textit{Nota.} #4\par
+        \end{minipage}%
+    }%
+    \finBloqueAPA
+}
+
+\anexoItem{Evidencia de las pruebas de carga y estrés con Grafana k6}{
+    \label{anx:pruebas_estres}
+    \par\noindent
+    Las figuras de este anexo son capturas de los reportes que genera Grafana k6~1.8.3 al terminar cada prueba
+    y respaldan las Tablas~\ref{tab:resultados_rf_consultas} y~\ref{tab:resultados_rf_calculo_masivo} del apartado~7.1.
+    Las pruebas se ejecutaron sobre la versión integrada del \textit{backend}, en un entorno aislado con PostgreSQL~17 y Redis~7 en contenedores,
+    en una computadora portátil con procesador Intel Core i5-13420H de 12 hilos y con 1,600 colaboradores sintéticos del periodo 2026-10.
+    El cálculo masivo procesó seis colaboradores en paralelo y se repitió tres veces por lote; las demás pruebas se ejecutaron una vez.
+
+    \par\medskip\noindent
+    Los reportes están en inglés porque es el idioma de la interfaz de k6.
+    La pestaña \textit{Overview} muestra la evolución de cada métrica durante la prueba y la pestaña \textit{Summary} resume la corrida completa.
+    En los gráficos \textit{HTTP Performance overview}, el eje de \textit{Request Failed} muestra etiquetas como ``7500.0\,\%'' por un defecto de dibujo del reporte;
+    la tasa de error real fue de 0\,\% en todas las pruebas.
+
+    \figuraAnexoEstres
+        {fig:anexo_estres_rnf01}
+        {Tiempos del cálculo masivo de nómina por lote (RNF-01)}
+        {images/evidencias/pruebas-estres/rnf01-calculo-trends.png}
+        {Tabla \textit{Trends} de la pestaña \textit{Summary}, primera de tres repeticiones. Las filas \texttt{planilla\_100\_ms}, \texttt{planilla\_500\_ms} y \texttt{planilla\_1000\_ms}
+        corresponden a los lotes de 100, 500 y 1,000 colaboradores, y k6 las muestra redondeadas a segundos.
+        El promedio de las tres repeticiones del lote de 1,000 fue de 7.05 s, con 0 colaboradores con error. Elaboración propia con Grafana k6.}
+        {1}
+
+    \figuraAnexoEstres
+        {fig:anexo_estres_rnf02}
+        {Rendimiento HTTP con 50 usuarios concurrentes (RNF-02)}
+        {images/evidencias/pruebas-estres/rnf02-estres-overview.png}
+        {Peticiones por segundo y percentil 95 del tiempo de respuesta durante la prueba de estrés, con 50 usuarios y pausas de 0.25 s.
+        Sin contar el calentamiento, la latencia media fue de 22.54 ms y el percentil 95 de 50.99 ms. Elaboración propia con Grafana k6.}
+        {0.77}
+
+    \figuraAnexoEstres
+        {fig:anexo_estres_rnf03}
+        {Tiempo de respuesta de las consultas durante el cálculo de 1,000 colaboradores (RNF-03)}
+        {images/evidencias/pruebas-estres/rnf03-10-usuarios-duracion.png}
+        {Promedio y percentiles 90, 95 y 99 de 10 usuarios que consultan el sistema antes, durante y después del cálculo.
+        Mientras el cálculo se ejecutaba (7.75 s), el percentil 95 de las consultas fue de 37.82 ms, frente a 16.46 ms antes de iniciarlo. Elaboración propia con Grafana k6.}
+        {0.56}
+
+    \figuraAnexoEstres
+        {fig:anexo_estres_quiebre}
+        {Usuarios virtuales y tiempo de respuesta en la prueba escalonada de 25 a 200 usuarios}
+        {images/evidencias/pruebas-estres/quiebre-vus-duracion.png}
+        {El gráfico de la izquierda muestra los escalones de 25, 50, 100, 150 y 200 usuarios. El pico de cerca de 4.5 s en el gráfico de la derecha corresponde a una ventana de 10 s
+        dentro del escalón de 200 usuarios; calculado sobre todo ese escalón, el percentil 95 fue de 1,995.08 ms, sin errores y con 224.26 peticiones por segundo,
+        por lo que no se alcanzó el criterio de quiebre (percentil 95 mayor a 3 s o más de 1\,\% de errores). Elaboración propia con Grafana k6.}
+        {1}
+
+    \figuraAnexoEstres
+        {fig:anexo_estres_antecedentes}
+        {Prueba comparable con los antecedentes: 100 usuarios sostenidos y ráfagas de 1,000 peticiones}
+        {images/evidencias/pruebas-estres/antecedentes-overview.png}
+        {La primera fase mantiene 100 usuarios durante 60 s con una pausa de 1 s, como referencia de \textcite{zeballos2022sistema};
+        la segunda lanza tres ráfagas de 1,000 peticiones simultáneas, como referencia de \textcite{aliya2026design}. Elaboración propia con Grafana k6.}
+        {0.75}
+
+    \figuraAnexoEstres
+        {fig:anexo_estres_antecedentes_resumen}
+        {Resumen de la prueba comparable con los antecedentes}
+        {images/evidencias/pruebas-estres/antecedentes-trends.png}
+        {Tabla \textit{Trends} de la pestaña \textit{Summary}. La fila \texttt{zeballos\_lat\_ms} resume la fase de 100 usuarios (48.04 ms de promedio y 85.32 ms en el percentil 95)
+        y la fila \texttt{aliya\_lat\_ms}, las tres ráfagas de 1,000 peticiones (0.77 s de promedio y 2.07 s en el percentil 95). Ninguna petición terminó con error.
+        Elaboración propia con Grafana k6.}
+        {1}
+
+    \par\medskip
+    \noindent
+    \begin{minipage}{\linewidth}
+        \tituloTablaAPA{tab:anexo_validacion_montos}{Comparación de importes entre el cálculo paralelo y el cálculo secuencial}
+
+        \begingroup
+        \renewcommand{\baselinestretch}{1}
+        \footnotesize
+        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{1.25}
+
+        \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X@{}}
+            \toprule
+            \textbf{Aspecto comparado} & \textbf{Resultado} \\ \midrule
+            Colaboradores comparados (periodo 2026-10) & 1,600 \\
+            Importes y tasas comparados por planilla & 28 \\
+            Colaboradores ausentes en alguno de los dos cálculos & 0 \\
+            Diferencias encontradas (tolerancia 0.00) & 0 \\ \bottomrule
+        \end{tabularx}
+        \endgroup
+
+        \notaTabla{Se calcularon las planillas de los mismos 1,600 colaboradores con seis cálculos simultáneos y con uno solo, y se compararon colaborador por colaborador
+        los ingresos, descuentos, aportes, bases, tasas y el neto a pagar. Elaboración propia.}
+    \end{minipage}
+    \finBloqueAPA
+}
