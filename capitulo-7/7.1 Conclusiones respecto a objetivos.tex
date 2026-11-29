@@ -80,7 +80,62 @@ La Tabla~\ref{tab:comparativa_actividades_criticas} presenta la comparativa de l
 \end{minipage}
 \finBloqueAPA
 
-La reproducibilidad y exactitud de estas métricas se respaldaron técnicamente mediante la ejecución de 180 archivos de prueba automatizada en Jest 
+Para verificar el rendimiento del software en un entorno cercano al real, se ejecutaron pruebas de carga y estrés con Grafana k6, obteniendo los siguientes resultados.
+
+% Requiere en el preámbulo: \usepackage{tabularx}  (y booktabs, que ya usas)
+
+% ---------------------------------------------------------------
+% Tabla 1. Operaciones de consulta (peticiones HTTP)
+% ---------------------------------------------------------------
+\begin{table}[H]
+    \caption{Latencia de las operaciones de consulta asociadas a los requerimientos funcionales}
+    \label{tab:resultados_rf_consultas}
+    \begingroup
+    \renewcommand{\baselinestretch}{1}
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}X c c c c@{}}
+        \toprule
+        \textbf{Código} & \textbf{Operación evaluada} & \textbf{Prueba (RNF-02)} &
+        \textbf{Peticiones} & \textbf{Promedio (ms)} & \textbf{p95 (ms)} \\ \midrule
+        RF-03 & Consulta paginada de empleados (legajos) & Estándar, 20 VUs & 269   & 18.01 & 27.15  \\
+              &                                          & Estrés, 50 VUs   & 2,026 & 37.10 & 70.37  \\ \addlinespace
+        RF-11 & Consulta de incidencias de asistencia    & Estrés, 50 VUs   & 1,990 & 46.83 & 88.01  \\
+              & Marcación web                            & Estrés, 50 VUs   & 977   & 50.00 & 103.32 \\ \addlinespace
+        RF-12 & Consulta de planillas                    & Estándar, 20 VUs & 272   & 9.48  & 14.42  \\
+        \bottomrule
+    \end{tabularx}
+    \par\vspace{4pt}
+    \noindent\textit{Nota.} VUs: usuarios virtuales; p95: percentil 95 del tiempo de respuesta. Todas las operaciones registraron 0\,\% de error. Fuente: elaboración propia con Grafana k6.
+    \endgroup
+\end{table}
+
+% ---------------------------------------------------------------
+% Tabla 2. Cálculo masivo de nómina (duración del lote)
+% ---------------------------------------------------------------
+\begin{table}[H]
+    \caption{Duración del cálculo masivo de nómina por tamaño de lote}
+    \label{tab:resultados_rf_calculo_masivo}
+    \begingroup
+    \renewcommand{\baselinestretch}{1}
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+        \toprule
+        \textbf{Código} & \textbf{Colaboradores} & \textbf{Tiempo promedio (s)} & \textbf{ms por colaborador} \\ \midrule
+        RF-12 & 100   & 6.01  & 60.06 \\
+              & 500   & 30.00 & 59.99 \\
+              & 1,000 & 57.78 & 57.78 \\
+        \bottomrule
+    \end{tabularx}
+    \par\vspace{4pt}
+    \noindent\textit{Nota.} Promedio de tres repeticiones por lote. Meta del RNF-01: menos de 10 s para 1,000 colaboradores. Fuente: elaboración propia con Grafana k6.
+    \endgroup
+\end{table}
+
+Para la conlusion de esta parte, reproducibilidad y exactitud de estas métricas se respaldaron técnicamente mediante la ejecución de 180 archivos de prueba automatizada en Jest 
 (unitarias y de integración sobre reglas laborales peruanas y disparadores SQL), 
 la verificación de contratos HTTP en OpenAPI~3.0.3 y el procesamiento desacoplado por colas BullMQ en Redis 
 y \textit{Worker Threads}, lo que permitió sostener tiempos de respuesta estables sin comprometer la integridad transaccional.
