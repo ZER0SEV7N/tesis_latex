@@ -4,6 +4,7 @@
 Tras la ejecución de pruebas funcionales en entorno controlado sobre los módulos de recursos humanos, 
 asistencia, nómina e integraciones, se obtuvieron métricas de eficacia y eficiencia que permitieron comparar el desempeño operativo antes y 
 después de la implementación del sistema web respecto a la línea base levantada en el Capítulo~3.
+Las métricas corresponden al corte de avance del 29 de noviembre de 2026.
 
 La Tabla~\ref{tab:comparativa_actividades_criticas} presenta la comparativa de los once criterios y procedimientos críticos evaluados.
 
@@ -67,7 +68,7 @@ La Tabla~\ref{tab:comparativa_actividades_criticas} presenta la comparativa de l
 
         Distribución de boletas electrónicas & 
         60 min / envío manual & 
-        3 min / despacho vía n8n y portal & 
+        3 min / envío por correo vía n8n & 
         -95.0\% / Cumplido \\
         Auditoría de cambios realizados por usuarios & 
         Registro parcial o casi nulo & 
@@ -85,9 +86,10 @@ El rendimiento del \textit{backend} se midió con pruebas de carga y estrés en 
 % ---------------------------------------------------------------
 % Tabla 1. Operaciones de consulta (peticiones HTTP)
 % ---------------------------------------------------------------
-\begin{table}[H]
-    \caption{Latencia de las operaciones de consulta asociadas a los requerimientos funcionales}
-    \label{tab:resultados_rf_consultas}
+\par
+\noindent
+\begin{minipage}{\linewidth}
+    \tituloTablaAPA{tab:resultados_rf_consultas}{Latencia de las operaciones de consulta asociadas a los requerimientos funcionales}
     \begingroup
     \renewcommand{\baselinestretch}{1}
     \footnotesize
@@ -107,14 +109,16 @@ El rendimiento del \textit{backend} se midió con pruebas de carga y estrés en 
     \par\vspace{4pt}
     \noindent\textit{Nota.} VUs: usuarios virtuales; p95: percentil 95 del tiempo de respuesta. Todas las operaciones registraron 0\,\% de error. La meta del RNF-02 es una latencia media menor a 300 ms. Fuente: elaboración propia con Grafana k6.
     \endgroup
-\end{table}
+\end{minipage}
+\finBloqueAPA
 
 % ---------------------------------------------------------------
 % Tabla 2. Cálculo masivo de nómina (duración del lote)
 % ---------------------------------------------------------------
-\begin{table}[H]
-    \caption{Duración del cálculo masivo de nómina por tamaño de lote}
-    \label{tab:resultados_rf_calculo_masivo}
+\par
+\noindent
+\begin{minipage}{\linewidth}
+    \tituloTablaAPA{tab:resultados_rf_calculo_masivo}{Duración del cálculo masivo de nómina por tamaño de lote}
     \begingroup
     \renewcommand{\baselinestretch}{1}
     \footnotesize
@@ -131,7 +135,8 @@ El rendimiento del \textit{backend} se midió con pruebas de carga y estrés en 
     \par\vspace{4pt}
     \noindent\textit{Nota.} Promedio de tres repeticiones por lote, con seis colaboradores calculados en paralelo. Ningún colaborador terminó con error. La meta del RNF-01 es procesar 1,000 colaboradores en menos de 10 s; las tres repeticiones del lote de 1,000 tardaron entre 6.84 y 7.28 s. Fuente: elaboración propia con Grafana k6.
     \endgroup
-\end{table}
+\end{minipage}
+\finBloqueAPA
 
 Mientras se calculaba el lote de 1,000 colaboradores, las consultas de 10 y 20 usuarios concurrentes mantuvieron un percentil 95 de 37.82 y 36.23 ms, de modo que el cálculo en segundo plano con BullMQ y \textit{Worker Threads} no bloqueó la atención de peticiones (RNF-03). En la prueba escalonada de 25 a 200 usuarios no se alcanzó el criterio de quiebre, definido como un percentil 95 mayor a 3 s o más de 1\,\% de errores: con 200 usuarios el percentil 95 fue de 1,995.08 ms, sin errores, y el sistema atendió 224.26 peticiones por segundo. Para comprobar que el cálculo en paralelo no altera los importes, se calcularon las planillas de los 1,600 colaboradores con seis cálculos simultáneos y con uno solo; la comparación de los 28 importes y tasas de cada planilla no mostró diferencias en ningún colaborador.
 
@@ -172,20 +177,20 @@ elevó la precisión salarial al 99.7 \% mediante pistas de auditoría y validac
 Las pruebas de rendimiento permiten una comparación con los antecedentes, aunque sus métodos no coinciden con los de este trabajo.
 \textcite{zeballos2022sistema} superó pruebas de estrés en Apache JMeter con 100 usuarios concurrentes por segundo; con 100 usuarios virtuales y una pausa de un segundo entre peticiones,
 este sistema respondió en 48.04 ms de promedio y 85.32 ms en el percentil 95, a 94.41 peticiones por segundo y sin errores.
-\textcite{aliya2026design} reportó tiempos estables de 1.97 s con 1,000 peticiones concurrentes; tres ráfagas de 1,000 peticiones simultáneas promediaron aquí 0.77 s,
+\textcite{aliya2026design} reportaron tiempos estables de 1.97 s con 1,000 peticiones concurrentes; tres ráfagas de 1,000 peticiones simultáneas promediaron aquí 0.77 s,
 con un percentil 95 de 2.07 s y sin errores (Figuras~\ref{fig:anexo_estres_antecedentes} y~\ref{fig:anexo_estres_antecedentes_resumen}).
 Los escenarios proyectados por \textcite{arias2026automatizacion} admitían respuestas de hasta 3 s; con 100 usuarios, el percentil 95 de este sistema fue de 85.32 ms.
-En el cálculo de nómina las diferencias de alcance son mayores. \textcite{fernandez2023implementacion} cronometró en 3.10 s la elaboración de planillas por parte del usuario,
+En el cálculo de nómina las diferencias de alcance son mayores. \textcite{fernandez2023implementacion} cronometraron en 3.10 s la elaboración de planillas por parte del usuario,
 \textcite{beltran2021automatizacion} redujo el cálculo a un minuto por trabajador incluyendo los desprendibles
 y \textcite{chattopadhyay2026ai} midió 38 minutos para el ciclo completo de nómina.
 Este trabajo mide solo el cálculo y su registro en el servidor: 0.97 s para 100 colaboradores, 7.05 s para 1,000 y unos 7 ms por colaborador.
 Por eso estas cifras indican un orden de magnitud y no una comparación directa entre productos.
 
 En cuanto a la emisión y entrega de boletas electrónicas, la reducción del 95.6 \% en generación de PDF y del 95.0 \% 
-en distribución vía n8n y portal de autoservicio concuerda con \textcite{aguilar2022desarrollo}, quien reportó un 92.4 \% 
+en distribución por correo electrónico vía n8n concuerda con \textcite{aguilar2022desarrollo}, quien reportó un 92.4 \% 
 de satisfacción general tras digitalizar la entrega de boletas y reducir a S/ 0.00 los costos de impresión física, 
 así como con \textcite{someswari2025employee}, quien evidenció que integrar la asistencia con un portal de autoservicio 
-reduce en torno al 50 \% la carga de nómina y alcanza un 95 \% de satisfacción del usuario.
+reduce en torno al 50 \% la carga de nómina y alcanza un 95 \% de satisfacción del usuario, una línea que este proyecto deja para una etapa posterior.
 
 Aunque este producto mínimo viable (\textit{MVP}) no ha sido sometido aún a una certificación externa, 
 su diseño adoptó como referencia los atributos de adecuación funcional, 
@@ -216,14 +221,14 @@ En correspondencia con el objetivo general y los seis objetivos específicos pla
     con los mismos importes que el cálculo secuencial.
 
     \item Se implementó autenticación JWT, autorización por roles
-     (\texttt{ADMIN}, \texttt{RRHH}, \texttt{CONTADOR} y colaborador), 
+     (\texttt{ADMIN}, \texttt{RRHH}, \texttt{CONTADOR}, \texttt{ASISTENTE} y colaborador), 
      cifrado AES-256-GCM para cuentas bancarias y una estrategia dual de auditoría en \texttt{audit\_log}, 
      alcanzando un 100 \% de trazabilidad sobre quién realizó cada modificación, 
      desde qué dirección IP y qué valores fueron alterados.
 
-    \item El sistema integró la generación de archivos normativos y 
-    bancarios (PLAME, AFPnet y BCP Haberes) junto con flujos firmados en n8n para despachar boletas electrónicas en PDF y 
-    notificaciones operativas, reduciendo en un 95.0 \% el tiempo de distribución por lote.
+    \item El sistema integró la generación del archivo PLAME y del resumen de costos, junto con flujos firmados en n8n 
+    para despachar por correo las boletas electrónicas en PDF y notificaciones operativas, reduciendo en un 95.0 \% el tiempo de distribución por lote.
+    Los archivos de AFPnet y de abono de haberes del BCP quedan en desarrollo para el cierre del proyecto.
 
     \item El sistema se estructuró como un monolito modular pragmático sobre NestJS~11, 
     Fastify~5 y Prisma ORM bajo los criterios de referencia de la norma ISO/IEC~25010, alcanzando una reducción promedio simple del 91.4 \% 

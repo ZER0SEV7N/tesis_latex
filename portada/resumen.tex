@@ -15,8 +15,8 @@ y retenciones de ley (ONP, AFP y quinta categoría), además de riesgos normativ
 
 Para resolverlo, el proyecto se ejecutó bajo Scrum con una arquitectura de monolito modular por capas, empleando 
 TypeScript, NestJS 11 y Fastify 5 en el \textit{backend}, React 19 en el \textit{frontend}, Prisma ORM sobre PostgreSQL 
-y colas BullMQ en Redis para cargas masivas y cálculo paralelo. Asimismo, se integró n8n para generar archivos 
-regulatorios (SUNAT PLAME, AFPnet y bancos) y distribuir boletas en PDF. En seguridad se implementó control por roles 
+y colas BullMQ en Redis para cargas masivas y cálculo paralelo. Asimismo, se integró n8n para generar el archivo 
+PLAME de SUNAT y distribuir por correo las boletas en PDF; los archivos de AFPnet y de abono bancario quedan en desarrollo. En seguridad se implementó control por roles 
 (RBAC), cifrado AES-256-GCM para cuentas bancarias y una bitácora inmutable de auditoría.
 
 El documento comprende ocho capítulos desde el diagnóstico organizacional hasta la evaluación y validación técnica. 

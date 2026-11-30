@@ -40,7 +40,7 @@ junto con una breve justificación e implementación de este.
 \textbf{Jest.} Framework de pruebas para garantizar la funcionalidad de los procesos y la lógica de negocio, 
     realizando pruebas aisladas que permiten minimizar regresiones en el código y asegurar que las funciones garanticen una respuesta predecible y acorde a su desarrollo. \par
 
-\textbf{Grafana-k6.} Herramienta de codigo abierto para realizar pruebas de rendimiento y carga de aplicaciones. \par
+\textbf{Grafana-k6.} Herramienta de código abierto para realizar pruebas de rendimiento y carga de aplicaciones. \par
 
 
 \textbf{Dotenv.} Librería de manejo de variables de entorno para garantizar la seguridad de llaves de servicios, 
@@ -153,7 +153,7 @@ garantizando un mantenimiento ágil, escalabilidad vertical y una estricta coher
                                                              renderizar las boletas de pago en PDF protegidas con el DNI del trabajador y distribuirlas masivamente vía SMTP.
     \end{itemize}
 
-    \item \textbf{Capa de Persistencia e Infraestructura Relacional:} Descansa sobre un motor de base de datos relacional PostgreSQL~16, 
+    \item \textbf{Capa de Persistencia e Infraestructura Relacional:} Descansa sobre un motor de base de datos relacional PostgreSQL~17, 
                                                                         utilizando identificadores ordenados cronológicamente (UUIDv7) para garantizar inserciones secuenciales desfragmentadas en los índices B-Tree, 
                                                                         y disparadores PL/pgSQL que imponen inmutabilidad física sobre las tablas de planillas congeladas y registros de auditoría.
 \end{enumerate}

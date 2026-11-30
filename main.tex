@@ -162,13 +162,14 @@
 % ============================
 \newsavebox{\cajaFigura}
 \newlength{\anchoFigura}
-\newcommand{\figuraEnTexto}[4]{%
+% El argumento opcional es la fracción del ancho de línea (por defecto 1) para achicar figuras que lo permiten.
+\newcommand{\figuraEnTexto}[5][1]{%
     \espacioAntesBloque
     \sbox{\cajaFigura}{\includegraphics[
-        width=\linewidth,
+        width=#1\linewidth,
         height=0.65\textheight,
         keepaspectratio
-    ]{#3}}%
+    ]{#4}}%
     \setlength{\anchoFigura}{\wd\cajaFigura}%
     \ifdim\anchoFigura<0.5\linewidth
         \setlength{\anchoFigura}{0.5\linewidth}%
@@ -177,14 +178,14 @@
         \begin{minipage}{\anchoFigura}
             \linespread{1}\footnotesize
             \refstepcounter{figure}%
-            \label{#1}%
+            \label{#2}%
             \addcontentsline{lof}{figure}{%
-                Figura~\thefigure. #2}%
+                Figura~\thefigure. #3}%
             {\bfseries Figura~\thefigure}\par
-            {\itshape #2}\par
+            {\itshape #3}\par
             \makebox[\linewidth][c]{\usebox{\cajaFigura}}\par
             \vspace{2pt}
-            \textit{Nota.} #4\par
+            \textit{Nota.} #5\par
         \end{minipage}%
     }%
     \finBloqueAPA
@@ -290,9 +291,11 @@
 % ==============================================
 % Configuración unificada de Índices (Tablas, Figuras y Anexos) con titletoc
 % ==============================================
-\titlecontents{table}[0pt]{\addvspace{2pt}}{\contentslabel{0pt}}{}{\titlerule*[0.5pc]{.}\contentspage}
-\titlecontents{figure}[0pt]{\addvspace{2pt}}{\contentslabel{0pt}}{}{\titlerule*[0.5pc]{.}\contentspage}
-\titlecontents{anexo}[0pt]{\addvspace{2pt}}{\contentslabel{0pt}}{}{\titlerule*[0.5pc]{.}\contentspage}
+% Margen derecho más ancho y un espacio mínimo antes de los puntos: los títulos largos no deben tocar el número de página.
+\contentsmargin{3em}
+\titlecontents{table}[0pt]{\addvspace{2pt}}{\contentslabel{0pt}}{}{\nobreak\hspace{0.5em}\nobreak\titlerule*[0.5pc]{.}\nobreak\contentspage}
+\titlecontents{figure}[0pt]{\addvspace{2pt}}{\contentslabel{0pt}}{}{\nobreak\hspace{0.5em}\nobreak\titlerule*[0.5pc]{.}\nobreak\contentspage}
+\titlecontents{anexo}[0pt]{\addvspace{2pt}}{\contentslabel{0pt}}{}{\nobreak\hspace{0.5em}\nobreak\titlerule*[0.5pc]{.}\nobreak\contentspage}
 
 \makeatletter
 \newcommand{\anexoItem}[2]{%
