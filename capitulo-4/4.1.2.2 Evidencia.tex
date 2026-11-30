@@ -275,8 +275,10 @@ según la planificación de la Tabla~\ref{tab:plan_sprints}.
 Los tres primeros cubrieron el perfil de Recursos Humanos.
 Los \textit{sprints} también incluyeron actividades del \textit{backend}, que se presentan en la Fase~4; 
 aquí se describen las del \textit{frontend}, cada una con su evidencia: 
-una captura de la vista o, cuando la actividad es técnica, una captura del código. 
+una captura de la vista o, cuando la actividad es técnica, una captura del código.
 Las capturas de pantalla usan datos de demostración.
+Esta sección llega hasta el corte de avance del 29 de noviembre de 2026 (Sprint~4);
+los Sprints~5 al~8, programados del 30 de noviembre al 28 de diciembre, quedan fuera de este corte.
 
 \par\medskip
 \noindent\textbf{\textit{Sprint 1: Acceso y legajos (1 al 8 de noviembre de 2026)}}\par
@@ -514,14 +516,14 @@ Cada usuario consulta sus datos y su rol desde Mi perfil (Figura~\ref{fig:eviden
 \par\medskip
 \noindent\textbf{\textit{Sprint 3: Consolidación RRHH (16 al 23 de noviembre de 2026)}}\par
 \nobreak
-De las 11 actividades comprometidas se completaron cinco (Figura~\ref{fig:evidencia_burndown_s3}); tres corresponden al \textit{frontend}.
+Se completaron las 11 actividades comprometidas (Figura~\ref{fig:evidencia_burndown_s3}); cinco corresponden al \textit{frontend}.
 
 \figuraEvidencia
     {fig:evidencia_burndown_s3}
     {\textit{Burndown} del Sprint 3}
     {images/evidencias/burndown/burndown-s3.png}
     {Horas pendientes esperadas y reales por día sobre las 240 horas planificadas para la semana.
-    La línea real termina por encima de cero por las seis actividades que pasaron al Sprint~4. Elaboración propia.}
+    La línea real llega a cero el último día del sprint. Elaboración propia.}
 
 \par\smallskip
 \noindent\textit{BEL-46 y BEL-49: Navegación inicial y ajuste de rutas.}
@@ -552,11 +554,178 @@ el rechazo exige una observación (Figura~\ref{fig:evidencia_bel107_revision}).
     {Detalle de una solicitud en revisión con sus datos, su historial y las acciones para aprobarla o rechazarla. Elaboración propia.}
 
 \par\smallskip
-Del \textit{frontend} pasaron al Sprint~4 los componentes reutilizables (BEL-67) y el mantenimiento de cargos (BEL-72), 
-cuya pantalla se integró con datos reales el 23 de noviembre.
+\noindent\textit{BEL-67: Componentes reutilizables.}
+Las pantallas comparten componentes propios agrupados por tipo en \texttt{src/components}:
+tabla de datos, mensajes de estado, filtros, formularios, estructura de página y pasos (Figura~\ref{fig:evidencia_bel67_componentes}).
+La tabla de datos, por ejemplo, resuelve la cabecera, las filas de carga, el mensaje cuando no hay registros y la paginación,
+de modo que cada listado solo define sus columnas (Figura~\ref{fig:evidencia_bel67_codigo}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel67_componentes}
+    {Componentes compartidos del \textit{frontend}}
+    {images/evidencias/fase3/sprint3/componentes.png}
+    {Carpeta \texttt{src/components} en \texttt{bella-planillas-frontend}, con la tabla de datos desplegada. Elaboración propia.}
+
+\figuraEvidencia
+    {fig:evidencia_bel67_codigo}
+    {Componente de tabla de datos}
+    {images/evidencias/fase3/sprint3/codigo-bel67-datatable.png}
+    {Captura de \texttt{DataTable.tsx} en \texttt{bella-planillas-frontend}. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-72: Mantenimiento de cargos.}
+Recursos Humanos lista los cargos de cada área con su banda salarial y la cantidad de colaboradores activos,
+los busca por nombre o los filtra por área, y desde cada fila los edita o desactiva (Figura~\ref{fig:evidencia_bel72_listado}).
+Al registrar un cargo se piden el área, el nombre y el sueldo mínimo; la descripción y el sueldo máximo son opcionales (Figura~\ref{fig:evidencia_bel72_nuevo}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel72_listado}
+    {Listado de cargos}
+    {images/evidencias/fase3/sprint3/cargos-listado.png}
+    {Cargos del área Administración con su banda salarial, colaboradores activos y acciones. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel72_nuevo}
+    {Registro de un cargo}
+    {images/evidencias/fase3/sprint3/cargos-nuevo.png}
+    {Formulario para registrar un cargo dentro de un área con su banda salarial. Elaboración propia.}
 
 
-% CONTADOR: aquí van los Sprints 4 a 6 del perfil Contador.
+\par\medskip
+\noindent\textbf{\textit{Sprint 4: Preparación contable (23 al 30 de noviembre de 2026)}}\par
+\nobreak
+Se completaron las siete actividades comprometidas (Figura~\ref{fig:evidencia_burndown_s4}); todas corresponden al \textit{frontend} del contador.
+
+\figuraEvidencia
+    {fig:evidencia_burndown_s4}
+    {\textit{Burndown} del Sprint 4}
+    {images/evidencias/burndown/burndown-s4.png}
+    {Horas pendientes esperadas y reales por día sobre las 240 horas planificadas para la semana.
+    La línea real llega a cero el último día del sprint. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-86: Navegación y permisos por rol.}
+El contador ve en el menú lateral solo sus pantallas: colaboradores, cierre mensual y el grupo Nómina (Figura~\ref{fig:evidencia_bel86_navegacion}).
+Cada ruta declara qué roles pueden abrirla; una ruta sin configurar no da acceso a nadie (Figura~\ref{fig:evidencia_bel86_codigo}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel86_navegacion}
+    {Menú lateral del contador}
+    {images/evidencias/fase3/sprint4/navegacion-contador.png}
+    {Menú lateral con el grupo Nómina desplegado y el rol del usuario debajo de su nombre. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel86_codigo}
+    {Permisos de acceso por ruta}
+    {images/evidencias/fase3/sprint4/codigo-bel86-rutas-rol.png}
+    {Captura de \texttt{routeAccess.config.ts} en \texttt{bella-planillas-frontend}. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-87: Dashboard del contador.}
+El inicio del contador resume la nómina del mes: planillas validadas, novedades pendientes, adelantos por pagar y neto a pagar,
+junto con el avance del cierre en seis pasos (Figura~\ref{fig:evidencia_bel87_dashboard1}).
+Debajo muestra el neto pagado de los últimos seis meses y las novedades y adelantos por atender (Figura~\ref{fig:evidencia_bel87_dashboard2}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel87_dashboard1}
+    {Inicio del contador: indicadores y avance del cierre}
+    {images/evidencias/fase3/sprint4/dashboard-contador-1.png}
+    {Accesos rápidos, indicadores del mes y pasos del cierre de la nómina. Esquema visual con datos de ejemplo. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel87_dashboard2}
+    {Inicio del contador: neto mensual y pendientes}
+    {images/evidencias/fase3/sprint4/dashboard-contador-2.png}
+    {Neto pagado por mes, novedades pendientes y adelantos por pagar. Esquema visual con datos de ejemplo. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-88: Consulta de empleados en modo lectura.}
+El contador busca a los colaboradores por nombre o documento y los filtra por estado (Figura~\ref{fig:evidencia_bel88_colaboradores});
+desde cada fila abre sus datos de pago, con las cuentas enmascaradas y sin opciones de edición (Figura~\ref{fig:evidencia_bel88_datos}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel88_colaboradores}
+    {Colaboradores para el contador}
+    {images/evidencias/fase3/sprint4/colaboradores.png}
+    {Listado de colaboradores con documento, cargo, área y estado laboral. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel88_datos}
+    {Datos de pago de un colaborador}
+    {images/evidencias/fase3/sprint4/colaborador-datos-pago.png}
+    {Régimen previsional, sueldo, cuentas y salud en solo lectura. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-90: Cierre de incidencias del periodo.}
+Antes de calcular las planillas, el contador revisa si la asistencia del mes está aprobada:
+ve los resúmenes de cada colaborador y los totales por estado, sin las acciones de Recursos Humanos (Figura~\ref{fig:evidencia_bel90_cierre}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel90_cierre}
+    {Cierre mensual en modo lectura}
+    {images/evidencias/fase3/sprint4/cierre-mensual-contador.png}
+    {Resúmenes de asistencia de noviembre de 2026 con sus totales por estado. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-91: Novedades de planilla.}
+La página abre con todas las novedades del mes, filtrables por estado y colaborador (Figura~\ref{fig:evidencia_bel91_mes}).
+Al revisar un colaborador se ven sus novedades con el motivo y el sustento (Figura~\ref{fig:evidencia_bel91_colaborador}),
+y desde ahí se registran bonos extraordinarios y descuentos (Figura~\ref{fig:evidencia_bel91_registrar}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel91_mes}
+    {Novedades del mes}
+    {images/evidencias/fase3/sprint4/novedades-mes.png}
+    {Novedades de octubre de 2026 de todos los colaboradores. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel91_colaborador}
+    {Novedades de un colaborador}
+    {images/evidencias/fase3/sprint4/novedades-colaborador.png}
+    {Novedades del mes de un colaborador con su estado y sustento. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel91_registrar}
+    {Registro de una novedad}
+    {images/evidencias/fase3/sprint4/novedad-registrar-modal.png}
+    {Formulario para registrar una novedad con tipo, monto, motivo y sustento. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-99: Catálogos de AFP y bancos.}
+El contador consulta las comisiones de cada AFP por periodo, con su estado de vigencia (Figura~\ref{fig:evidencia_bel99_afp}),
+y los bancos disponibles para el abono de sueldos (Figura~\ref{fig:evidencia_bel99_bancos}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel99_afp}
+    {Comisiones de AFP}
+    {images/evidencias/fase3/sprint4/afp-comisiones.png}
+    {Aporte obligatorio, comisiones y prima de seguro de cada AFP por periodo de vigencia. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel99_bancos}
+    {Bancos disponibles}
+    {images/evidencias/fase3/sprint4/bancos.png}
+    {Bancos registrados para el abono de sueldos. Elaboración propia.}
+
+\par\smallskip
+\noindent\textit{BEL-100: Consulta de solicitudes para el contador.}
+El contador ve los adelantos de sueldo aprobados que falta entregar (Figura~\ref{fig:evidencia_bel100_adelantos})
+y registra cada entrega con su fecha, el mes en que se descontará y la referencia del pago (Figura~\ref{fig:evidencia_bel100_registrar}).
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel100_adelantos}
+    {Adelantos por pagar}
+    {images/evidencias/fase3/sprint4/adelantos.png}
+    {Adelantos aprobados pendientes de entrega con su monto y fecha límite. Elaboración propia.}
+
+\figuraEvidenciaCompacta
+    {fig:evidencia_bel100_registrar}
+    {Registro de la entrega de un adelanto}
+    {images/evidencias/fase3/sprint4/adelanto-registrar-modal.png}
+    {Formulario para registrar la entrega de un adelanto aprobado. Elaboración propia.}
+
+
+% CONTADOR: aquí van los Sprints 5 y 6 del perfil Contador.
 
 % \par\medskip
 % \noindent\textbf{Fase 4: Integraciones con n8n (octubre – diciembre de 2026)}\par
